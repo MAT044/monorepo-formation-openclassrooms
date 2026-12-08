@@ -33,16 +33,24 @@
                   <i class="fa-solid fa-list-check"></i> Projets
                   </a>
                </li>
+               {% if is_granted('ROLE_ADMIN') %}
                <li {% if active == 'employee' %}class="active"{% endif %}>
                   <a href="{{ path('app_employee_index') }}">
                   <i class="fa-regular fa-user"></i> Équipe
                   </a>
                </li>
+               {% endif %}
             </ul>
          </nav>
          <main>
             <header>
-               <div id="current-user"></div>
+               <div id="current-user">
+                  {% if app.user %}
+                     <a href="{{ path('app_logout') }}" class="employee-avatar">
+                        {{ app.user.initials }}
+                     </a>
+                  {% endif %}
+               </div>
                <div id="title-page">
                   {% block header %}{% endblock %}
                </div>

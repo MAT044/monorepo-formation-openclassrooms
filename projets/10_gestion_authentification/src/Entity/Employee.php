@@ -159,6 +159,17 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getRole(): string
+    {
+        return array_first($this->roles);
+    }
+
+    public function setRole(string $role): static
+    {
+        $this->roles = [$role];
+        return $this;
+    }
+
     /**
      * @see PasswordAuthenticatedUserInterface
      */

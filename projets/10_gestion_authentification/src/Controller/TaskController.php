@@ -5,17 +5,18 @@ namespace App\Controller;
 use App\Entity\Project;
 use App\Entity\Task;
 use App\Form\TaskType;
-use App\Repository\TaskRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class TaskController extends AbstractController
 {
 
-    #[Route('/project/{id}/task/new', name: 'app_task_new', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/app/project/{id}/task/new', name: 'app_task_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, Project $project): Response
     {
         $task = new Task();
@@ -36,6 +37,7 @@ final class TaskController extends AbstractController
         ]);
     }
 
+    #[IsGranted('view', 'task')]
     #[Route('/task/{id}/edit', name: 'app_task_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Task $task, EntityManagerInterface $entityManager): Response
     {
@@ -54,6 +56,7 @@ final class TaskController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_ADMIN')]
     #[Route('/task/{id}/delete', name: 'app_task_delete', methods: ['GET'])]
     public function delete(Request $request, Task $task, EntityManagerInterface $entityManager): Response
     {

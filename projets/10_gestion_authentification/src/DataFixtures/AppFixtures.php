@@ -10,40 +10,36 @@ use App\Enum\TaskStatus;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
-    public function __construct(
-        private array $EMPLOYEE_DATA = [
+    private array $EMPLOYEE_DATA = [
             [
                 "firstname" => "Natalie",
                 "lastname" => "Dillon",
                 "email" => "natalie.dillon@driblet.com",
                 "status" => "CDI",
-                "entryAt" => new DateTimeImmutable("2019/6/14")
             ],
             [
                 "firstname" => "Demi",
                 "lastname" => "Backer",
                 "email" => "demi.backer@driblet.com",
                 "status" => "CDD",
-                "entryAt" => new DateTimeImmutable("2026/7/15")
             ],
             [
                 "firstname" => "Marie",
                 "lastname" => "Dupont",
                 "email" => "marie.dupont@driblet.com",
                 "status" => "Freelance",
-                "entryAt" => new DateTimeImmutable("2020/1/20")
             ],
             [
                 "firstname" => "Vincent",
                 "lastname" => "Dorian",
                 "email" => "vincent.dorian@bobet-materiel.com",
                 "status" => "Etudiant",
-                "entryAt" => new DateTimeImmutable("2026/10/7")
             ],
-        ],
+        ];
 
         private array $PROJECT_DATA = [
             [
@@ -52,13 +48,13 @@ class AppFixtures extends Fixture
             ],
             [
                 "title" => "Site Marchand",
-                "archivedAt" => new DateTimeImmutable('now')
+                "archivedAt" => null
             ],
             [
                 "title" => "Site vitrine Les Soeurs Marchand",
                 "archivedAt" => null
             ]
-        ],
+        ];
 
         private array $PROJECT_MEMBERS_DATA = [
             [
@@ -93,13 +89,12 @@ class AppFixtures extends Fixture
                 "project" => 0,
                 "employee" => 3
             ],
-        ],
+        ];
 
         private array $TASKS_DATA = [
             [
                 "title" => "Initialiser le projet avec git",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::Done,
                 "member" => 3,
                 "project" => 0
@@ -107,7 +102,6 @@ class AppFixtures extends Fixture
             [
                 "title" => "Créez votre base de données",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::Done,
                 "member" => 3,
                 "project" => 0
@@ -115,7 +109,6 @@ class AppFixtures extends Fixture
             [
                 "title" => "Créez la page d'accueil",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::Doing,
                 "member" => 3,
                 "project" => 0
@@ -123,7 +116,6 @@ class AppFixtures extends Fixture
             [
                 "title" => "Créez la page d'un projet",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::ToDo,
                 "member" => 3,
                 "project" => 0
@@ -131,7 +123,6 @@ class AppFixtures extends Fixture
             [
                 "title" => "Créez la gestion des employés",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::ToDo,
                 "member" => 3,
                 "project" => 0
@@ -139,12 +130,13 @@ class AppFixtures extends Fixture
             [
                 "title" => "Préparez votre auto-évaluation",
                 "description" => null,
-                "date" => new DateTimeImmutable('now'),
                 "status" => TaskStatus::ToDo,
                 "member" => 3,
                 "project" => 0
             ],
-        ],
+        ];
+    public function __construct(
+        private readonly UserPasswordHasherInterface $userPasswordHasher,
     ) {
     }
     public function load(ObjectManager $manager): void
@@ -157,7 +149,8 @@ class AppFixtures extends Fixture
                 ->setLastname($employeeData['lastname'])
                 ->setEmail($employeeData['email'])
                 ->setStatus($employeeData['status'])
-                ->setEntryAt($employeeData['entryAt']);
+                ->setEntryAt(new DateTimeImmutable('now'))
+                ->setPassword($this->userPasswordHasher->hashPassword($new, $employeeData['lastname']));;
             $manager->persist($new);
             $employees[] = $new;
         }
@@ -185,7 +178,7 @@ class AppFixtures extends Fixture
             $new
                 ->setTitle($data['title'])
                 ->setDescription($data['description'])
-                ->setDate($data['date'])
+                ->setDate(new DateTimeImmutable('now'))
                 ->setStatus($data['status'])
                 ->setMember($employees[$data['member']])
                 ->setProject($projects[$data['project']]);

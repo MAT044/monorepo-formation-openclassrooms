@@ -2,6 +2,8 @@
 
 namespace App\Repository;
 
+use App\Entity\Employee;
+use App\Entity\Project;
 use App\Entity\ProjectMember;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,28 +18,14 @@ class ProjectMemberRepository extends ServiceEntityRepository
         parent::__construct($registry, ProjectMember::class);
     }
 
-//    /**
-//     * @return ProjectMember[] Returns an array of ProjectMember objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?ProjectMember
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    public function checkIfUserIsMember(Project $project, Employee $member)
+    {
+        return $this->createQueryBuilder('pm')
+            ->andWhere('pm.project = :project')
+            ->andWhere('pm.member = :member')
+            ->setParameter('project', $project)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
 }

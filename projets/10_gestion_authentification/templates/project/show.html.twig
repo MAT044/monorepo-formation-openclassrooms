@@ -40,9 +40,11 @@
                         </div>
                     </a>
                     {% endfor %}
+                    {% if is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('app_task_new', {id: project.id}) }}" class="task-add">
                     + Ajouter une tâche
                     </a>
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>
