@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Employee;
 use App\Entity\Project;
+use App\Entity\ProjectMember;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -24,6 +26,17 @@ class ProjectRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    public function findProjectsForMember(Employee $member)
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin(ProjectMember::class, 'pm', \Doctrine\ORM\Query\Expr\Join::WITH, 'p = pm.project')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('pm.member = :member')
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->getResult();
     }
 
 //    /**
