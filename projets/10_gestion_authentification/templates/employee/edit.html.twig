@@ -8,4 +8,10 @@
 
 {% block body %}
     {{ include('employee/_form.html.twig', {'button_label': 'Enregistrer'}) }}
+
+    {{ include('employee/_secret_form.html.twig') }}
+    
+    {% if employee.googleAuthenticatorSecret %}
+        <img src="{{ path('ga_qr_code', {'id': employee.id}) }}" alt="QR Code" />
+    {% endif %}
 {% endblock %}
