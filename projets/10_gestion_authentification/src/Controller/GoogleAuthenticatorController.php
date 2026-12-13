@@ -22,12 +22,12 @@ class GoogleAuthenticatorController extends AbstractController
     #[Route('/ga/{id}/generate', name: 'ga_secret_generate', methods: ['POST'])]
     public function generate(Employee $employee, Request $request, GoogleAuthenticatorInterface $googleAuthenticator, EntityManagerInterface $em)
     {
-        if ($this->isCsrfTokenValid('generate_secret_' . $employee->getId(), $request->query->get('_token'))) {
+        if ($this->isCsrfTokenValid('generate_secret_' . $employee->getId(), $request->request->get('_token'))) {
             $secret = $googleAuthenticator->generateSecret();
             $employee->setGoogleAuthenticatorSecret($secret);
             $em->flush();
         }
-        return $this->redirectToRoute('app_employee_show', ['id' => $employee->getId()]);
+        return $this->redirectToRoute('app_employee_edit', ['id' => $employee->getId()]);
     }
 
     #[Route('/ga/{id}/qr', name: 'ga_qr_code')]
